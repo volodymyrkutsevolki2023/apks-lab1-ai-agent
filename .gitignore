@@ -1,0 +1,17 @@
+# Dependencies and caches
+node_modules/
+.npm/
+.vitest/
+*.tsbuildinfo
+
+# Build output and local run results
+build/
+dist/
+coverage/
+*.log
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key

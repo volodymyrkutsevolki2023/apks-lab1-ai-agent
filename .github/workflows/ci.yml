@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [master, develop, "feature/**"]
+  pull_request:
+    branches: [master, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Build and test
+        if: runner.os != 'Windows'
+        run: bash scripts/ci.sh
+
+      - name: Build and test
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: scripts\ci.bat
+
+      - name: Upload the hello executable
+        uses: actions/upload-artifact@v7
+        with:
+          name: hello-${{ runner.os }}
+          path: |
+            build/hello
+            build/hello.exe
+          if-no-files-found: error

@@ -1,0 +1,10 @@
+{
+  "name": "hello-ts",
+  "version": "1.0.0",
+  "description": "Cross-platform Hello World in TypeScript, built into a single executable",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -63,7 +63,8 @@ at the end of `README.md` when the markers are absent; replace only the text bet
 
 - `src/hello.ts` and `src/greeting.ts` exist; `src/hello.ts` imports `greet` and prints `greet("World")`.
 - `package.json` parses as JSON and has `"type": "module"`.
-- `git check-ignore -q build/x node_modules/x` exits with 0 (both paths are ignored).
+- `git check-ignore -q build/x && git check-ignore -q node_modules/x` exits with 0 (both paths are ignored;
+  `-q` accepts only one path per call).
 - `README.md` contains exactly one `<!-- project:start -->` marker and one `<!-- project:end -->` marker.
 - The run command named in the README (`npm run build:exe`) exists in `package.json` after `create-build`; until
   then the skill reports it as pending, not as failed.

@@ -52,7 +52,16 @@ Raw command output of every step was saved outside the repository and is quoted 
   `FAIL unit tests - 1/2 passed; BasicAddition: AssertionError: expected -1 to be 5` and
   `FAIL test BasicAddition passes`; after `git restore src/math.ts` all 29 checks pass again.
 
-### Warnings that were checked and accepted
+### 3. The macOS CI job never got a runner
+
+- **What happened.** On GitHub the `ubuntu-latest` and `windows-latest` jobs passed in 16 s and 49 s, but
+  `macos-latest` stayed queued and was cancelled after 15 minutes with
+  `The job was not acquired by Runner of type hosted even after multiple attempts` and the note
+  `Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.`
+  Re-running the failed job twice gave the same result; GitHub's status page showed no incident.
+- **Cause.** GitHub did not assign a hosted macOS arm64 runner; the job never reached the repository's code.
+- **Decision.** The workflow keeps `macos-latest`, because the lab requires that runner. Switching to another
+  macOS label to get a green check would hide the problem. The failed job is re-run when runners are available.
 
 - `npm install` warned that the `esbuild` postinstall script is not in `allowScripts`. The script only verifies the
   platform binary, which npm installs as an optional dependency; the build was run and works, so no scripts were

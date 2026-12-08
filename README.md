@@ -29,3 +29,28 @@ Each step can also be run on its own: `/git-init`, `/create-project`, `/create-b
 `/check` changes no tracked files; it can be run by hand too: `node .github/agent-tools/check.mjs`.
 
 The agent's design is described in [docs/architecture.md](docs/architecture.md).
+
+<!-- project:start -->
+## Project
+
+`hello-ts` is the program the agent generates: a TypeScript Hello World that is bundled with esbuild and wrapped
+into a native executable with Node single executable applications.
+
+| Path | Content |
+| --- | --- |
+| `src/` | `hello.ts` (entry point), `greeting.ts`, `math.ts` |
+| `tests/` | Vitest unit tests (`BasicAddition`, `GreetingText`) |
+| `scripts/` | `build-exe.mjs`, `ci.sh` (Linux, macOS), `ci.bat` (Windows) |
+| `build/` | build output, ignored by Git |
+
+Build and run (Node.js 24 or newer):
+
+```sh
+npm ci
+npm run build:exe
+./build/hello          # Linux, macOS
+build\hello.exe        # Windows
+```
+
+The full local check, the same one CI runs: `bash scripts/ci.sh` or `scripts\ci.bat`.
+<!-- project:end -->

@@ -4,7 +4,7 @@
 // It changes no tracked file; it only writes ignored build output under build/.
 // Usage: node .github/agent-tools/check.mjs   (from the repository root)
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
@@ -12,6 +12,7 @@ const ROOT = process.cwd();
 const IS_WINDOWS = process.platform === "win32";
 const EXECUTABLE = IS_WINDOWS ? "build/hello.exe" : "build/hello";
 const EXPECTED_OUTPUT = "Hello, World!";
+const TEST_REPORT = "build/test-results.json";
 const RUNNERS = ["ubuntu-latest", "windows-latest", "macos-latest"];
 const ALLOWED_ACTIONS = ["actions/checkout", "actions/setup-node", "actions/upload-artifact"];
 
@@ -105,15 +106,19 @@ function checkProject() {
 }
 
 function checkTests() {
-  const run = shell("npm test -- --reporter=json --outputFile=build/test-results.json");
-  const report = readText("build/test-results.json");
-  if (run.status !== 0 || report === undefined) {
-    record("unit tests", false, lastLines(run));
+  // Vitest writes the JSON report even when tests fail; remove the old one so a crashed run is not misread.
+  rmSync(path.join(ROOT, TEST_REPORT), { force: true });
+  const run = shell(`npm test -- --reporter=json --outputFile=${TEST_REPORT}`);
+  const report = readText(TEST_REPORT);
+  if (report === undefined) {
+    record("unit tests", false, `no test report: ${lastLines(run)}`);
     return;
   }
   const tests = JSON.parse(report).testResults.flatMap((file) => file.assertionResults);
-  const failed = tests.filter((test) => test.status !== "passed").map((test) => test.title);
-  record("unit tests", failed.length === 0, `${tests.length - failed.length}/${tests.length} passed`);
+  const failed = tests.filter((test) => test.status !== "passed");
+  const failures = failed.map((test) => `${test.title}: ${test.failureMessages[0]?.split("\n")[0] ?? test.status}`);
+  record("unit tests", run.status === 0 && failed.length === 0,
+    [`${tests.length - failed.length}/${tests.length} passed`, ...failures].join("; "));
   const basicAddition = tests.find((test) => test.title === "BasicAddition");
   record("test BasicAddition passes", basicAddition?.status === "passed", basicAddition?.status ?? "not found");
 }
